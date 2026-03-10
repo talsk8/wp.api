@@ -1,0 +1,39 @@
+# Dependências
+node_modules/
+
+# Build
+dist/
+build/
+*.tsbuildinfo
+
+# Ambiente (nunca commitar segredos)
+.env
+.env.local
+.env.*.local
+
+# Logs e cache
+logs/
+*.log
+npm-debug.log*
+.npm
+.cache
+
+# Cobertura e testes
+coverage/
+.nyc_output/
+
+# IDE / editor
+.idea/
+.vscode/
+*.sublime-workspace
+*.sublime-project
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Nest
+.nest/
+
+# Opcional: lock file (descomente se quiser ignorar)
+# package-lock.json
