@@ -1,5 +1,6 @@
 import {
   Controller,
+  Get,
   Post,
   Headers,
   UnauthorizedException,
@@ -22,6 +23,16 @@ export class WhatsappController {
   private readonly maxSkewMs = 60_000; // 60s
 
   constructor(private readonly whatsappService: WhatsappService) {}
+
+  @Get('status')
+  status() {
+    return this.whatsappService.getStatus();
+  }
+
+  @Get('qr')
+  qr() {
+    return this.whatsappService.getQr();
+  }
 
   @Post('send')
   async send(@Headers() headers: AuthHeaders) {

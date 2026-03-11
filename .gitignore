@@ -35,5 +35,9 @@ Thumbs.db
 # Nest
 .nest/
 
+# Sessão WhatsApp (Baileys) - não commitar
+data/
+**/auth_info*/
+
 # Opcional: lock file (descomente se quiser ignorar)
 # package-lock.json

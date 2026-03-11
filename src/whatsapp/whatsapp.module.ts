@@ -1,10 +1,11 @@
 import { Module } from '@nestjs/common';
+import { BaileysClientService } from './baileys-client.service';
 import { WhatsappService } from './whatsapp.service';
 import { WhatsappController } from './whatsapp.controller';
 
 @Module({
   controllers: [WhatsappController],
-  providers: [WhatsappService]
+  providers: [BaileysClientService, WhatsappService]
 })
 export class WhatsappModule {}
 

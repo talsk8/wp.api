@@ -1,61 +1,35 @@
 import { Injectable, InternalServerErrorException } from '@nestjs/common';
-import axios from 'axios';
+import { BaileysClientService } from './baileys-client.service';
 
-/**
- * Envia mensagem via Evolution API (conexão por QR code no WhatsApp).
- * Não usa Meta Developer / WhatsApp Cloud API.
- */
 @Injectable()
 export class WhatsappService {
-  private readonly evolutionBaseUrl: string;
-  private readonly evolutionApiKey: string;
-  private readonly instanceName: string;
-  private readonly toNumber: string;
+  private readonly toNumber = process.env.WHATSAPP_TO || '5544988022329';
 
-  constructor() {
-    this.evolutionBaseUrl = (process.env.EVOLUTION_API_URL || '').replace(/\/$/, '');
-    this.evolutionApiKey = process.env.EVOLUTION_API_KEY || '';
-    this.instanceName = process.env.EVOLUTION_INSTANCE_NAME || '';
-    this.toNumber = process.env.WHATSAPP_TO || '5544988022329';
-  }
+  constructor(private readonly baileys: BaileysClientService) {}
 
   async sendHello(): Promise<void> {
-    if (!this.evolutionBaseUrl || !this.evolutionApiKey || !this.instanceName) {
+    if (!this.baileys.isConnected()) {
       throw new InternalServerErrorException(
-        'Evolution API não configurada. Defina EVOLUTION_API_URL, EVOLUTION_API_KEY e EVOLUTION_INSTANCE_NAME.'
+        'WhatsApp não está conectado. Abra GET /whatsapp/qr e escaneie o QR code com o app WhatsApp.'
       );
     }
-
-    const url = `${this.evolutionBaseUrl}/message/sendText/${this.instanceName}`;
 
     try {
-      const { status, data } = await axios.post(
-        url,
-        {
-          number: this.toNumber,
-          text: 'Oi!'
-        },
-        {
-          headers: {
-            apikey: this.evolutionApiKey,
-            'Content-Type': 'application/json'
-          },
-          timeout: 15_000,
-          validateStatus: () => true
-        }
-      );
-
-      if (status < 200 || status >= 300) {
-        const msg = data?.message || data?.error || `HTTP ${status}`;
-        throw new Error(String(msg));
-      }
+      await this.baileys.sendText(this.toNumber, 'Oi!');
     } catch (error: unknown) {
-      if (error instanceof Error) throw new InternalServerErrorException(error.message);
-      if (axios.isAxiosError(error)) {
-        const msg = error.response?.data?.message ?? error.response?.data?.error ?? error.message;
-        throw new InternalServerErrorException(String(msg));
-      }
-      throw new InternalServerErrorException('Falha ao enviar mensagem pelo WhatsApp.');
+      const msg = error instanceof Error ? error.message : 'Falha ao enviar mensagem.';
+      throw new InternalServerErrorException(msg);
     }
+  }
+
+  getStatus() {
+    return { status: this.baileys.getStatus(), connected: this.baileys.isConnected() };
+  }
+
+  getQr(): { qr: string } | { status: string } {
+    const qr = this.baileys.getQrBase64();
+    if (qr) return { qr };
+    if (this.baileys.isConnected()) return { status: 'already_connected' };
+    return { status: 'waiting_for_qr' };
   }
 }

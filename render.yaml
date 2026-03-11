@@ -1,0 +1,21 @@
+# Render Blueprint: wp.api
+# https://docs.render.com/blueprint-spec
+# Configure PUBLIC_KEY, SECRET_KEY e WHATSAPP_TO nas variáveis de ambiente do serviço no dashboard.
+
+services:
+  - type: web
+    runtime: node
+    name: wp-api
+
+    buildCommand: npm ci && npm run build
+    startCommand: npm run start:prod
+
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PUBLIC_KEY
+        sync: false
+      - key: SECRET_KEY
+        sync: false
+      - key: WHATSAPP_TO
+        sync: false
